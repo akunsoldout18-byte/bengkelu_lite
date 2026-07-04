@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'pages/login_page.dart';
+import 'pages/main_navigation.dart';
 
-import 'pages/dashboard_page.dart';
-import 'pages/kendaraan_page.dart';
-import 'pages/servis_page.dart';
-import 'pages/profil_page.dart';
-
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   runApp(const BengkelKuApp());
@@ -17,9 +15,8 @@ class BengkelKuApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: "BengkelKu",
-
       debugShowCheckedModeBanner: false,
+      title: "BengkelKu",
 
       theme: ThemeData(
         useMaterial3: true,
@@ -71,80 +68,79 @@ class BengkelKuApp extends StatelessWidget {
         ),
       ),
 
-      home: const MainNavigation(),
+      home: const SplashPage(),
     );
   }
 }
 
-class MainNavigation extends StatefulWidget {
-  const MainNavigation({super.key});
+class SplashPage extends StatefulWidget {
+  const SplashPage({super.key});
 
   @override
-  State<MainNavigation> createState() =>
-      _MainNavigationState();
+  State<SplashPage> createState() => _SplashPageState();
 }
 
-class _MainNavigationState
-    extends State<MainNavigation> {
+class _SplashPageState extends State<SplashPage> {
 
-  int currentIndex = 0;
+  @override
+  void initState() {
+    super.initState();
 
-  final List<Widget> pages = const [
+    checkLogin();
+  }
 
-    DashboardPage(),
+  Future<void> checkLogin() async {
 
-    KendaraanPage(),
+    final prefs =
+        await SharedPreferences.getInstance();
 
-    ServisPage(),
+    final isLogin =
+        prefs.getBool("isLogin") ?? false;
 
-    ProfilPage(),
+    if (!mounted) return;
 
-  ];
+    if (isLogin) {
+
+      Navigator.pushReplacement(
+
+        context,
+
+        MaterialPageRoute(
+
+          builder: (_) =>
+              const MainNavigation(),
+
+        ),
+
+      );
+
+    } else {
+
+      Navigator.pushReplacement(
+
+        context,
+
+        MaterialPageRoute(
+
+          builder: (_) =>
+              const LoginPage(),
+
+        ),
+
+      );
+
+    }
+
+  }
 
   @override
   Widget build(BuildContext context) {
 
-    return Scaffold(
+    return const Scaffold(
 
-      body: pages[currentIndex],
+      body: Center(
 
-      bottomNavigationBar: NavigationBar(
-
-        selectedIndex: currentIndex,
-
-        onDestinationSelected: (index) {
-
-          setState(() {
-
-            currentIndex = index;
-
-          });
-
-        },
-
-        destinations: const [
-
-          NavigationDestination(
-            icon: Icon(Icons.dashboard),
-            label: "Dashboard",
-          ),
-
-          NavigationDestination(
-            icon: Icon(Icons.directions_car),
-            label: "Kendaraan",
-          ),
-
-          NavigationDestination(
-            icon: Icon(Icons.build),
-            label: "Servis",
-          ),
-
-          NavigationDestination(
-            icon: Icon(Icons.person),
-            label: "Profil",
-          ),
-
-        ],
+        child: CircularProgressIndicator(),
 
       ),
 

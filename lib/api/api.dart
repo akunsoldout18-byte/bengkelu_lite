@@ -30,4 +30,11 @@ class Api {
 
   static const String servisStatistik =
       "${baseUrl}servis_statistik.php";
+
+  static const String register =
+        "$baseUrl/register.php";
+
+  static const String login =
+          "$baseUrl/login.php";
+
 }
